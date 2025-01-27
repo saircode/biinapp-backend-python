@@ -1,11 +1,15 @@
 from app import db
 
+
 class AreaStudy(db.Model):
     __tablename__ = 'areas_study'
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(250), nullable=False)    # nombre personalizado para el area
-    country = db.Column(db.String(250), nullable=True)     # pais
-    state = db.Column(db.String(250), nullable=True)    # estado / departatamento
-    city = db.Column(db.String(250), nullable=True)            # municipio
-    neighborhood = db.Column(db.String(250), nullable=True)  # colonia
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    name = db.Column(db.String(250), nullable=False)
+    country = db.Column(db.String(250), nullable=True)
+    state = db.Column(db.String(250), nullable=True)
+    city = db.Column(db.String(250), nullable=True)
+    neighborhood = db.Column(db.String(250), nullable=True)
+
+    user = db.relationship('User', back_populates='areas_study')

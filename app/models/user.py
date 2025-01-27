@@ -1,5 +1,6 @@
 from app import db
 
+
 class User(db.Model):
     __tablename__ = 'users'
 
@@ -7,3 +8,7 @@ class User(db.Model):
     email = db.Column(db.String(250), unique=True, nullable=False)
     name = db.Column(db.String(250), nullable=False)
     password = db.Column(db.String(120), nullable=False)
+
+    # Define the relationship with AreaStudy
+    areas_study = db.relationship(
+        'AreaStudy', back_populates='user', lazy=True)
