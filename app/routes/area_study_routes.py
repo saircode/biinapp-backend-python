@@ -1,7 +1,7 @@
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask import request, jsonify
 from flask import Blueprint, request
-from app.controllers.area_study_controller import register_area_study, get_area_study, get_all_area_study, update_area_study
+from app.controllers.area_study_controller import register_area_study, get_area_study, get_all_area_study, update_area_study, delete_area_study
 from flask_jwt_extended import jwt_required
 
 area_study = Blueprint('area_study', __name__, url_prefix='/v1')
@@ -61,6 +61,23 @@ def can_update():
 
         # Llamar a la función que procesa los datos
         return update_area_study(data)
+    except Exception as e:
+        # Manejar errores de forma adecuada
+        return jsonify({'error': str(e)}), 400
+
+
+@area_study.route('/area-study', methods=['DELETE'])
+@jwt_required()  # Esto asegura que el endpoint requiere un token JWT válido
+def can_delete():
+    try:
+        # Extraer la identidad del usuario desde el token
+        user_id = get_jwt_identity()
+
+        # Obtener el ID del área de estudio a eliminar
+        area_id = request.args.get('id')
+
+        # Llamar a la función que procesa los datos
+        return delete_area_study(area_id, user_id)
     except Exception as e:
         # Manejar errores de forma adecuada
         return jsonify({'error': str(e)}), 400

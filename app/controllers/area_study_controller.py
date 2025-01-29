@@ -142,3 +142,21 @@ def update_area_study(data):
         "message": "Area of study updated successfully",  # ✅ Success response
         "area_study": updated_area_data
     }), 200
+
+
+def delete_area_study(area_id, user_id):
+    # 🔍 Searching for the area of study
+    area_study = AreaStudy.query.get(area_id)
+    if not area_study:
+        return jsonify({"message": "Area of study not found"}), 404
+
+    # 🚫 Checking user authorization
+    if int(area_study.user_id) != int(user_id):
+        return jsonify({"message": "Unauthorized access"}), 403
+
+    db.session.delete(area_study)  # 🗑️ Deleting the area of study
+    db.session.commit()
+
+    return jsonify({
+        "message": "Area of study deleted successfully"  # ✅ Success message
+    }), 200
