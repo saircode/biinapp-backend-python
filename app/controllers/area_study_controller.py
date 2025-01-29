@@ -88,3 +88,48 @@ def get_all_area_study(user_id):
         "message": "Areas of study retrieved successfully",
         "data": areas_of_study_data
     }), 200
+
+
+def update_area_study(data):
+    area_id = data.get('id')
+    user_id = data.get('user_id')
+    name = data.get('name')
+    country = data.get('country')
+    state = data.get('state')
+    city = data.get('city')
+    neighborhood = data.get('neighborhood')
+
+    area_study = AreaStudy.query.get(area_id)
+    if not area_study:
+        return jsonify({"message": "Area of study not found"}), 404
+
+    if int(area_study.user_id) != int(user_id):
+        return jsonify({"message": "Unauthorized access"}), 403
+
+    if name:
+        area_study.name = name
+    if country:
+        area_study.country = country
+    if state:
+        area_study.state = state
+    if city:
+        area_study.city = city
+    if neighborhood:
+        area_study.neighborhood = neighborhood
+
+    db.session.commit()
+
+    updated_area_data = {
+        "id": area_study.id,
+        "name": area_study.name,
+        "country": area_study.country,
+        "state": area_study.state,
+        "city": area_study.city,
+        "neighborhood": area_study.neighborhood,
+    }
+
+    return jsonify({
+        "message": "Area of study updated successfully",
+        "area_study": updated_area_data
+    }), 200
+    
