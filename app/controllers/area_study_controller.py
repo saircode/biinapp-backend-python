@@ -12,7 +12,7 @@ def register_area_study(data):
     city = data.get('city')
     neighborhood = data.get('neighborhood')
 
-    # finding user...
+    # 🔍 Finding user...
     user = User.query.filter_by(id=user_id).first()
     if not user:
         return jsonify({"message": "user not found"}), 422
@@ -20,7 +20,7 @@ def register_area_study(data):
     if not name:
         return jsonify({"message": "name is required"}), 400
 
-    # Crear área de estudio
+    # 🏗️ Creating a new area of study
     new_area = AreaStudy(
         user_id=user_id,
         name=name,
@@ -32,9 +32,9 @@ def register_area_study(data):
     db.session.add(new_area)
     db.session.commit()
 
-    # Construir respuesta con los datos del nuevo registro
+    # 📦 Building response with the new record data
     new_area_data = {
-        "id": new_area.id,  # Asegúrate de que el modelo tiene un atributo id
+        "id": new_area.id,  # ✅ Ensuring the model has an id attribute
         "name": new_area.name,
         "country": new_area.country,
         "state": new_area.state,
@@ -43,19 +43,22 @@ def register_area_study(data):
     }
 
     return jsonify({
-        "message": "Area of study registered successfully",
+        "message": "Area of study registered successfully",  # 🎉 Success message
         "area_study": new_area_data
     }), 201
 
 
 def get_area_study(area_id, user_id):
+    # 🔍 Searching for the area of study
     area_study = AreaStudy.query.get(area_id)
     if not area_study:
         return jsonify({"message": "Area of study not found"}), 404
 
+    # 🚫 Checking user authorization
     if int(area_study.user_id) != int(user_id):
         return jsonify({"message": "Unauthorized access"}), 403
 
+    # 📦 Preparing response data
     area_study_data = {
         "id": area_study.id,
         "name": area_study.name,
@@ -66,13 +69,16 @@ def get_area_study(area_id, user_id):
     }
 
     return jsonify({
-        "message": "Area of study retrieved successfully",
+        "message": "Area of study retrieved successfully",  # ✅ Success response
         "data": area_study_data
     }), 200
 
 
 def get_all_area_study(user_id):
+    # 📋 Retrieving all areas of study for a user
     areas_of_study = AreaStudy.query.filter_by(user_id=user_id).all()
+
+    # 🔄 Formatting response data
     areas_of_study_data = [
         {
             "id": area.id,
@@ -85,7 +91,7 @@ def get_all_area_study(user_id):
     ]
 
     return jsonify({
-        "message": "Areas of study retrieved successfully",
+        "message": "Areas of study retrieved successfully",  # ✅ Success message
         "data": areas_of_study_data
     }), 200
 
@@ -99,13 +105,16 @@ def update_area_study(data):
     city = data.get('city')
     neighborhood = data.get('neighborhood')
 
+    # 🔍 Finding the area of study
     area_study = AreaStudy.query.get(area_id)
     if not area_study:
         return jsonify({"message": "Area of study not found"}), 404
 
+    # 🚫 Checking user authorization
     if int(area_study.user_id) != int(user_id):
         return jsonify({"message": "Unauthorized access"}), 403
 
+    # ✏️ Updating fields if provided
     if name:
         area_study.name = name
     if country:
@@ -117,8 +126,9 @@ def update_area_study(data):
     if neighborhood:
         area_study.neighborhood = neighborhood
 
-    db.session.commit()
+    db.session.commit()  # 💾 Saving changes
 
+    # 📦 Preparing updated response data
     updated_area_data = {
         "id": area_study.id,
         "name": area_study.name,
@@ -129,7 +139,6 @@ def update_area_study(data):
     }
 
     return jsonify({
-        "message": "Area of study updated successfully",
+        "message": "Area of study updated successfully",  # ✅ Success response
         "area_study": updated_area_data
     }), 200
-    
