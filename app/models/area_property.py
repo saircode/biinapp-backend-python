@@ -13,5 +13,8 @@ class AreaProperty(db.Model):
     built_area = db.Column(db.Float, nullable=True)
     property_to_buy = db.Column(db.Boolean, nullable=True, default=False)
 
-    user = db.relationship('User', back_populates='AreaProperty')
-    area_study = db.relationship('AreaStudy', back_populates='AreaProperty')
+    # Relación con User (corrected)
+    user = db.relationship('User', back_populates='area_property')
+
+    # Relación con AreaStudy
+    area_study = db.relationship('AreaStudy', back_populates='area_property')

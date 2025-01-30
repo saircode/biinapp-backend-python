@@ -1,6 +1,5 @@
 from app import db
 
-
 class AreaStudy(db.Model):
     __tablename__ = 'areas_study'
 
@@ -12,5 +11,9 @@ class AreaStudy(db.Model):
     city = db.Column(db.String(250), nullable=True)
     neighborhood = db.Column(db.String(250), nullable=True)
 
-    user = db.relationship('User', back_populates='AreaStudy')
-    area_property = db.relationship('AreaProperty', back_populates='AreaStudy')
+    # Relación con User
+    user = db.relationship('User', back_populates='area_study')
+
+    # Relación con AreaProperty
+    area_property = db.relationship(
+        'AreaProperty', back_populates='area_study', lazy=True)

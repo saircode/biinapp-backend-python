@@ -11,7 +11,8 @@ class User(db.Model):
 
     # Define the relationship with AreaStudy
     area_study = db.relationship(
-        'AreaStudy', back_populates='User', lazy=True)
+        'AreaStudy', back_populates='user', lazy=True)
 
-    area_properties = db.relationship(
-        'AreaProperty', back_populates='User', lazy=True)
+    # Define the relationship with AreaProperty (corrected)
+    area_property = db.relationship(
+        'AreaProperty', back_populates='user', lazy=True)
