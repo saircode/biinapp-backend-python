@@ -10,5 +10,8 @@ class User(db.Model):
     password = db.Column(db.String(120), nullable=False)
 
     # Define the relationship with AreaStudy
-    areas_study = db.relationship(
-        'AreaStudy', back_populates='user', lazy=True)
+    area_study = db.relationship(
+        'AreaStudy', back_populates='User', lazy=True)
+
+    area_properties = db.relationship(
+        'AreaProperty', back_populates='User', lazy=True)

@@ -25,5 +25,6 @@ def create_app():
     # Importar modelos explícitamente para que Flask-Migrate los detecte
     from app.models.user import User
     from app.models.area_of_study import AreaStudy
+    from app.models.area_property import AreaProperty
 
     return app

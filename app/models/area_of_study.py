@@ -12,4 +12,5 @@ class AreaStudy(db.Model):
     city = db.Column(db.String(250), nullable=True)
     neighborhood = db.Column(db.String(250), nullable=True)
 
-    user = db.relationship('User', back_populates='areas_study')
+    user = db.relationship('User', back_populates='AreaStudy')
+    area_property = db.relationship('AreaProperty', back_populates='AreaStudy')

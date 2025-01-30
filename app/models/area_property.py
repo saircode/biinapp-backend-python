@@ -1,0 +1,17 @@
+from app import db
+
+
+class AreaProperty(db.Model):
+    __tablename__ = 'area_properties'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    area_id = db.Column(db.Integer, db.ForeignKey(
+        'areas_study.id'), nullable=False)
+    name = db.Column(db.String(250), nullable=False)
+    rental_value = db.Column(db.Integer, nullable=True)
+    built_area = db.Column(db.Float, nullable=True)
+    property_to_buy = db.Column(db.Boolean, nullable=True, default=False)
+
+    user = db.relationship('User', back_populates='AreaProperty')
+    area_study = db.relationship('AreaStudy', back_populates='AreaProperty')
