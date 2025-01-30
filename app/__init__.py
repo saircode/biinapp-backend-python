@@ -19,4 +19,11 @@ def create_app():
     from .routes.user_routes import user_bp
     app.register_blueprint(user_bp)
 
+    from .routes.area_study_routes import area_study
+    app.register_blueprint(area_study)
+
+    # Importar modelos explícitamente para que Flask-Migrate los detecte
+    from app.models.user import User
+    from app.models.area_of_study import AreaStudy
+
     return app
