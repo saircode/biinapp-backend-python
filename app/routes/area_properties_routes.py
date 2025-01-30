@@ -7,9 +7,9 @@ from flask_jwt_extended import jwt_required
 area_property = Blueprint('area_study_properties', __name__, url_prefix='/v1')
 
 
-@area_property.route('/area-study/properties', methods=['POST'])
+@area_property.route('/area-study/<int:area_id>/properties', methods=['POST'])
 @jwt_required()  # Esto asegura que el endpoint requiere un token JWT válido
-def can_register():
+def can_register(area_id):
     try:
         # Obtener los datos enviados en la solicitud
         data = request.json
@@ -17,8 +17,9 @@ def can_register():
         # Extraer la identidad del usuario desde el token
         user_id = get_jwt_identity()
 
-        # Puedes agregar el user_id a los datos o usarlo directamente
+        # Agregar el user_id y el area_id a los datos
         data['user_id'] = user_id
+        data['area_id'] = area_id
 
         # Llamar a la función que procesa los datos
         return register_property_study(data)
