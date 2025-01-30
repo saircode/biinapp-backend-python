@@ -2,6 +2,7 @@ from flask import jsonify
 from app.models.user import User
 from app import db
 from flask_jwt_extended import create_access_token
+from werkzeug.security import generate_password_hash, check_password_hash
 
 
 def register_user(data):
@@ -16,8 +17,11 @@ def register_user(data):
     if User.query.filter_by(email=email).first():
         return jsonify({"message": "Email already exists"}), 400
 
+    # Encriptar la contraseña usando pbkdf2:sha256 en lugar de scrypt
+    hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
+
     # Crear usuario
-    new_user = User(name=name, email=email, password=password)
+    new_user = User(name=name, email=email, password=hashed_password)
     db.session.add(new_user)
     db.session.commit()
 
@@ -30,12 +34,9 @@ def login_user(data):
 
     user = User.query.filter_by(email=email).first()
 
-    if not user or user.password != password:
+    if not user or not check_password_hash(user.password, password):
         return jsonify({"message": "Invalid email or password"}), 401
 
-    # Convertir user.id a string
+    # Convertir user.id a string para evitar problemas con JWT
     access_token = create_access_token(identity=str(user.id))
     return jsonify(access_token=access_token), 200
-
-
-
