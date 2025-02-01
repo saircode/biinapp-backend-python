@@ -1,3 +1,4 @@
+from flask_cors import CORS  # Importa CORS
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
@@ -15,10 +16,14 @@ def create_app():
     db.init_app(app)
     jwt.init_app(app)
 
+    # Configurar CORS para permitir peticiones desde localhost (desarrollo) y biinapp.com (producción)
+    CORS(app, resources={
+         r"/*": {"origins": ["http://localhost:5173", "https://biinapp.com"]}})
+
     # Registrar rutas
     from .routes.user_routes import user_bp
     app.register_blueprint(user_bp)
-    
+
     from .routes.area_study_routes import area_study
     app.register_blueprint(area_study)
 
