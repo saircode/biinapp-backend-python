@@ -39,4 +39,9 @@ def login_user(data):
 
     # Convertir user.id a string para evitar problemas con JWT
     access_token = create_access_token(identity=str(user.id))
-    return jsonify(access_token=access_token), 200
+    auth_info = {
+        "name": user.name,
+        "email": user.email,
+        "token": access_token
+    }
+    return jsonify(auth_info=auth_info), 200
