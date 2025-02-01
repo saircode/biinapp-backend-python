@@ -2,6 +2,7 @@ from flask_cors import CORS  # Importa CORS
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
+from config import Config
 
 # Inicializar extensiones
 db = SQLAlchemy()
@@ -11,6 +12,7 @@ jwt = JWTManager()
 def create_app():
     app = Flask(__name__)
     app.config.from_object('config.Config')
+    app.config.from_object(Config)
 
     # Inicializar extensiones
     db.init_app(app)
