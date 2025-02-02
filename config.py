@@ -16,4 +16,4 @@ class Config:
         'JWT_SECRET_KEY', 'super-seguro-biinapp')  # Clave para JWT
 
     # Configuración de expiración del token auth
-    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=12)  # Token válido por 12 horas
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=3)  # Token válido por 3 horas
