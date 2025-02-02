@@ -45,3 +45,19 @@ def login_user(data):
         "token": access_token
     }
     return jsonify(auth_info=auth_info), 200
+
+
+def update_token(user_id):
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"message": "User not found"}), 404
+
+    # Generar nuevo token sin pedir contraseña
+    access_token = create_access_token(identity=str(user.id))
+
+    auth_info = {
+        "name": user.name,
+        "email": user.email,
+        "token": access_token
+    }
+    return jsonify(auth_info=auth_info), 200
