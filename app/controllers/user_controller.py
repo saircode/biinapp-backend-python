@@ -17,7 +17,7 @@ def register_user(data):
     if User.query.filter_by(email=email).first():
         return jsonify({"message": "Email already exists"}), 400
 
-    # Encriptar la contraseña usando pbkdf2:sha256 en lugar de scrypt
+    # Encriptar la contraseña usando pbkdf2:sha256
     hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
 
     # Crear usuario
@@ -25,7 +25,16 @@ def register_user(data):
     db.session.add(new_user)
     db.session.commit()
 
-    return jsonify({"message": "User registered successfully"}), 201
+    # Generar token de acceso para el usuario registrado
+    access_token = create_access_token(identity=str(new_user.id))
+
+    auth_info = {
+        "name": new_user.name,
+        "email": new_user.email,
+        "token": access_token
+    }
+
+    return jsonify(auth_info=auth_info), 201
 
 
 def login_user(data):
