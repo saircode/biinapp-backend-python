@@ -76,7 +76,8 @@ def get_area_study(area_id, user_id):
 
 def get_all_area_study(user_id):
     # 📋 Retrieving all areas of study for a user
-    areas_of_study = AreaStudy.query.filter_by(user_id=user_id).all()
+    areas_of_study = AreaStudy.query.filter_by(
+        user_id=user_id).order_by(AreaStudy.id.desc()).all()
 
     # 🔄 Formatting response data
     areas_of_study_data = [
