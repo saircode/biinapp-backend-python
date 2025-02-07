@@ -1,5 +1,6 @@
 from flask import jsonify
 from app.models.area_of_study import AreaStudy
+from app.models.area_property import AreaProperty
 from app.models.user import User
 from app import db
 
@@ -68,6 +69,18 @@ def get_area_study(area_id, user_id):
     if int(area_study.user_id) != int(user_id):
         return jsonify({"message": "Unauthorized access"}), 403
 
+    # 🔍 Fetching related properties
+    properties = AreaProperty.query.filter_by(area_id=area_id).all()
+    properties_data = [
+        {
+            "id": prop.id,
+            "name": prop.name,
+            "rental_value": prop.rental_value,
+            "built_area": prop.built_area,
+            "property_to_buy": prop.property_to_buy
+        } for prop in properties
+    ]
+
     # 📦 Preparing response data
     area_study_data = {
         "id": area_study.id,
@@ -77,6 +90,7 @@ def get_area_study(area_id, user_id):
         "city": area_study.city,
         "neighborhood": area_study.neighborhood,
         "image": area_study.image,
+        "properties": properties_data
     }
 
     return jsonify({
