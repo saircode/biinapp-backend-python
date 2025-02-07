@@ -15,6 +15,10 @@ class AreaStudy(db.Model):
     # Relación con User
     user = db.relationship('User', back_populates='area_study')
 
-    # Relación con AreaProperty
+    # Relación con AreaProperty con eliminación en cascada
     area_property = db.relationship(
-        'AreaProperty', back_populates='area_study', lazy=True)
+        'AreaProperty',
+        back_populates='area_study',
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
