@@ -12,38 +12,48 @@ def register_area_study(data):
     city = data.get('city')
     neighborhood = data.get('neighborhood')
 
-    # 🔍 Finding user...
+    # 🔍 Validate user existence
     user = User.query.filter_by(id=user_id).first()
     if not user:
-        return jsonify({"message": "user not found"}), 422
+        return jsonify({"message": "User not found"}), 422
 
     if not name:
-        return jsonify({"message": "name is required"}), 400
+        return jsonify({"message": "Name is required"}), 400
 
-    # 🏗️ Creating a new area of study
+    # 🔢 Count existing areas of study for the user
+    area_count = AreaStudy.query.filter_by(user_id=user_id).count()
+
+    # 🖼️ Assign image value (max 20)
+    image_number = min(area_count + 1, 20)
+    image_filename = f"{image_number}.jpg"
+
+    # 🏗️ Create a new area of study
     new_area = AreaStudy(
         user_id=user_id,
         name=name,
         country=country,
         state=state,
         city=city,
-        neighborhood=neighborhood
+        neighborhood=neighborhood,
+        image=image_filename  # Assign the generated image name
     )
+
     db.session.add(new_area)
     db.session.commit()
 
-    # 📦 Building response with the new record data
+    # 📦 Build response
     new_area_data = {
-        "id": new_area.id,  # ✅ Ensuring the model has an id attribute
+        "id": new_area.id,
         "name": new_area.name,
         "country": new_area.country,
         "state": new_area.state,
         "city": new_area.city,
         "neighborhood": new_area.neighborhood,
+        "image": new_area.image
     }
 
     return jsonify({
-        "message": "Area of study registered successfully",  # 🎉 Success message
+        "message": "Area of study registered successfully",
         "area_study": new_area_data
     }), 201
 
@@ -66,6 +76,7 @@ def get_area_study(area_id, user_id):
         "state": area_study.state,
         "city": area_study.city,
         "neighborhood": area_study.neighborhood,
+        "image": area_study.image,
     }
 
     return jsonify({
@@ -88,6 +99,7 @@ def get_all_area_study(user_id):
             "state": area.state,
             "city": area.city,
             "neighborhood": area.neighborhood,
+            "image": area.image,
         } for area in areas_of_study
     ]
 

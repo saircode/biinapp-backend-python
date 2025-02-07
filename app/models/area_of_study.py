@@ -10,6 +10,7 @@ class AreaStudy(db.Model):
     state = db.Column(db.String(250), nullable=True)
     city = db.Column(db.String(250), nullable=True)
     neighborhood = db.Column(db.String(250), nullable=True)
+    image = db.Column(db.String(250), nullable=True)
 
     # Relación con User
     user = db.relationship('User', back_populates='area_study')
