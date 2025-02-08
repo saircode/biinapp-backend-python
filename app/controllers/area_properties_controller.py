@@ -12,6 +12,9 @@ def register_property_study(data):
     rental_value = data.get('rental_value')
     built_area = data.get('built_area')
     property_to_buy = data.get('property_to_buy')
+    address = data.get('location', {}).get('address')
+    latitude = data.get('location', {}).get('latitude')
+    longitude = data.get('location', {}).get('longitude')
 
     # 🔍 Finding user...
     user = User.query.filter_by(id=user_id).first()
@@ -33,6 +36,9 @@ def register_property_study(data):
         rental_value=rental_value,
         built_area=built_area,
         property_to_buy=property_to_buy,
+        address=address,
+        latitude=latitude,
+        longitude=longitude
     )
     db.session.add(new_property)
     db.session.commit()
@@ -44,6 +50,9 @@ def register_property_study(data):
         "rental_value": new_property.rental_value,
         "built_area": new_property.built_area,
         "property_to_buy": new_property.property_to_buy,
+        "address": new_property.address,
+        "latitude": new_property.latitude,
+        "longitude": new_property.longitude
     }
 
     return jsonify({
@@ -68,7 +77,8 @@ def update_property_study(data):
     if not areastudy:
         return jsonify({"message": "area of study not found or does not belong to the user"}), 422
 
-    property_to_update = AreaProperty.query.filter_by(id=property_id, area_id=area_id).first()
+    property_to_update = AreaProperty.query.filter_by(
+        id=property_id, area_id=area_id).first()
     if not property_to_update:
         return jsonify({"message": "property not found or does not belong to the area of study"}), 422
     property_to_update = AreaProperty.query.filter_by(id=property_id).first()

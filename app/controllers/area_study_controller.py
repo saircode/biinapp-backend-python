@@ -77,7 +77,10 @@ def get_area_study(area_id, user_id):
             "name": prop.name,
             "rental_value": prop.rental_value,
             "built_area": prop.built_area,
-            "property_to_buy": prop.property_to_buy
+            "property_to_buy": prop.property_to_buy,
+            "address": prop.address,
+            "latitude": prop.latitude,
+            "longitude": prop.longitude
         } for prop in properties
     ]
 
