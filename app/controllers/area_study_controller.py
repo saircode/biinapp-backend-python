@@ -117,6 +117,7 @@ def get_all_area_study(user_id):
             "city": area.city,
             "neighborhood": area.neighborhood,
             "image": area.image,
+            "totalProperties": AreaProperty.query.filter_by(area_id=area.id).count()
         } for area in areas_of_study
     ]
 
@@ -124,6 +125,9 @@ def get_all_area_study(user_id):
         "message": "Areas of study retrieved successfully",  # ✅ Success message
         "data": areas_of_study_data
     }), 200
+    # 📋 Retrieving all areas of study for a user
+    areas_of_study = AreaStudy.query.filter_by(
+        user_id=user_id).order_by(AreaStudy.id.desc()).all()
 
 
 def update_area_study(data):
