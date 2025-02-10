@@ -63,20 +63,19 @@ def register_property_study(data):
 
 def update_property_study(data):
     property_id = data.get('property_id')
+    user_id = data.get('user_id')
+    area_id = data.get('area_id')
     name = data.get('name')
     rental_value = data.get('rental_value')
     built_area = data.get('built_area')
     property_to_buy = data.get('property_to_buy')
 
-    # 🔍 Finding property...
-    # Validate if the property belongs to the AreaStudy and the AreaStudy belongs to the User
-    user_id = data.get('user_id')
-    area_id = data.get('area_id')
-
+    # 🔍 Validate if the area of study exists and belongs to the user
     areastudy = AreaStudy.query.filter_by(id=area_id, user_id=user_id).first()
     if not areastudy:
-        return jsonify({"message": "area of study not found or does not belong to the user"}), 422
+        return jsonify({"message": "Area of study not found or does not belong to the user"}), 422
 
+    # 🔍 Validate if the property exists and belongs to the area of study
     property_to_update = AreaProperty.query.filter_by(
         id=property_id, area_id=area_id).first()
     if not property_to_update:
@@ -85,18 +84,28 @@ def update_property_study(data):
     if not property_to_update:
         return jsonify({"message": "property not found"}), 404
 
+    # ✅ Updating fields if provided
     if name:
         property_to_update.name = name
     if rental_value:
         property_to_update.rental_value = rental_value
     if built_area:
         property_to_update.built_area = built_area
+
+    # 📌 If property_to_buy is set to True, update all other properties in the area
     if property_to_buy is not None:
+        if property_to_buy:  # If set to True, update others to False
+            AreaProperty.query.filter(
+                AreaProperty.area_id == area_id,
+                AreaProperty.id != property_id
+            ).update({"property_to_buy": False})
+
+        # Update the current property_to_update
         property_to_update.property_to_buy = property_to_buy
 
     db.session.commit()
 
-    # 📦 Building response with the updated record data
+    # 📦 Response with updated data
     updated_property_data = {
         "id": property_to_update.id,
         "name": property_to_update.name,
