@@ -71,6 +71,7 @@ def get_area_study(area_id, user_id):
 
     # 🔍 Fetching related properties
     properties = AreaProperty.query.filter_by(area_id=area_id).all()
+
     properties_data = [
         {
             "id": prop.id,
@@ -103,7 +104,18 @@ def get_area_study(area_id, user_id):
     if any(prop.property_to_buy for prop in properties):
         area_study_data["idPropertyToBuy"] = next(
             (prop.id for prop in properties if prop.property_to_buy), None)
-        # area_study_data["PEA"] = propertyToBuy.built_area * area_study_data["PPAM2"]
+        #
+
+        # Find the property with property_to_buy set to True
+        property_to_buy = next(
+            (prop for prop in properties if prop.property_to_buy), None)
+
+        # Calculate PEA
+        if property_to_buy:
+            area_study_data["PEA"] = area_study_data["PPAM2"] * \
+                property_to_buy.built_area
+        else:
+            area_study_data["PEA"] = 0
 
     return jsonify({
         "message": "Area of study retrieved successfully",  # ✅ Success response
@@ -123,6 +135,15 @@ def get_all_area_study(user_id):
         sum_total_pam2 = sum(
             [prop.rental_value / prop.built_area for prop in properties if prop.built_area])
         ppam2 = sum_total_pam2 / len(properties) if properties else None
+        # Find the property with property_to_buy set to True
+        property_to_buy = next(
+            (prop for prop in properties if prop.property_to_buy), None)
+
+        # Calculate PEA
+        if property_to_buy:
+            pea = ppam2 * property_to_buy.built_area
+        else:
+            pea = 0
 
         areas_of_study_data.append({
             "id": area.id,
@@ -134,6 +155,7 @@ def get_all_area_study(user_id):
             "image": area.image,
             "sumTotalPAM2": sum_total_pam2,
             "PPAM2": ppam2,
+            "PEA": pea,
             "totalProperties": len(properties)
         })
 
