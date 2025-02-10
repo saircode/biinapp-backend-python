@@ -99,6 +99,12 @@ def get_area_study(area_id, user_id):
         "PPAM2": sum([prop.rental_value / prop.built_area for prop in properties if prop.built_area]) / len(properties_data) if len(properties_data) else None
     }
 
+    # Check if any property has property_to_buy set to True
+    if any(prop.property_to_buy for prop in properties):
+        area_study_data["idPropertyToBuy"] = next(
+            (prop.id for prop in properties if prop.property_to_buy), None)
+        # area_study_data["PEA"] = propertyToBuy.built_area * area_study_data["PPAM2"]
+
     return jsonify({
         "message": "Area of study retrieved successfully",  # ✅ Success response
         "data": area_study_data
