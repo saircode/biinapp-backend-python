@@ -117,6 +117,10 @@ def get_area_study(area_id, user_id):
         else:
             area_study_data["PEA"] = 0
 
+        # Calculate PBN
+        ORP = 0.6
+        area_study_data["PBN"] = (area_study_data["PEA"] * 100) / ORP
+
     return jsonify({
         "message": "Area of study retrieved successfully",  # ✅ Success response
         "data": area_study_data
@@ -145,6 +149,10 @@ def get_all_area_study(user_id):
         else:
             pea = 0
 
+        # Calculate PBN
+        ORP = 0.6
+        pbn = (pea * 100) / ORP
+
         areas_of_study_data.append({
             "id": area.id,
             "name": area.name,
@@ -156,6 +164,7 @@ def get_all_area_study(user_id):
             "sumTotalPAM2": sum_total_pam2,
             "PPAM2": ppam2,
             "PEA": pea,
+            "PBN": pbn,
             "totalProperties": len(properties)
         })
 
