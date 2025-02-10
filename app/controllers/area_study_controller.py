@@ -117,8 +117,14 @@ def get_all_area_study(user_id):
         user_id=user_id).order_by(AreaStudy.id.desc()).all()
 
     # 🔄 Formatting response data
-    areas_of_study_data = [
-        {
+    areas_of_study_data = []
+    for area in areas_of_study:
+        properties = AreaProperty.query.filter_by(area_id=area.id).all()
+        sum_total_pam2 = sum(
+            [prop.rental_value / prop.built_area for prop in properties if prop.built_area])
+        ppam2 = sum_total_pam2 / len(properties) if properties else None
+
+        areas_of_study_data.append({
             "id": area.id,
             "name": area.name,
             "country": area.country,
@@ -126,17 +132,15 @@ def get_all_area_study(user_id):
             "city": area.city,
             "neighborhood": area.neighborhood,
             "image": area.image,
-            "totalProperties": AreaProperty.query.filter_by(area_id=area.id).count()
-        } for area in areas_of_study
-    ]
+            "sumTotalPAM2": sum_total_pam2,
+            "PPAM2": ppam2,
+            "totalProperties": len(properties)
+        })
 
     return jsonify({
         "message": "Areas of study retrieved successfully",  # ✅ Success message
         "data": areas_of_study_data
     }), 200
-    # 📋 Retrieving all areas of study for a user
-    areas_of_study = AreaStudy.query.filter_by(
-        user_id=user_id).order_by(AreaStudy.id.desc()).all()
 
 
 def update_area_study(data):
