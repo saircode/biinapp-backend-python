@@ -28,6 +28,13 @@ def register_property_study(data):
     if not name:
         return jsonify({"message": "name is required"}), 400
 
+     # 📌 If property_to_buy is set to True, update all other properties in the area
+    if property_to_buy is not None:
+        if property_to_buy:  # If set to True, update others to False
+            AreaProperty.query.filter(
+                AreaProperty.area_id == area_id
+            ).update({"property_to_buy": False})
+
     # 🏗️ Creating a new property to area selected
     new_property = AreaProperty(
         user_id=user_id,
@@ -69,6 +76,9 @@ def update_property_study(data):
     rental_value = data.get('rental_value')
     built_area = data.get('built_area')
     property_to_buy = data.get('property_to_buy')
+    address = data.get('location', {}).get('address')
+    latitude = data.get('location', {}).get('latitude')
+    longitude = data.get('location', {}).get('longitude')
 
     # 🔍 Validate if the area of study exists and belongs to the user
     areastudy = AreaStudy.query.filter_by(id=area_id, user_id=user_id).first()
@@ -91,6 +101,12 @@ def update_property_study(data):
         property_to_update.rental_value = rental_value
     if built_area:
         property_to_update.built_area = built_area
+    if address:
+        property_to_update.address = address
+    if latitude:
+        property_to_update.latitude = latitude
+    if longitude:
+        property_to_update.longitude = longitude
 
     # 📌 If property_to_buy is set to True, update all other properties in the area
     if property_to_buy is not None:
