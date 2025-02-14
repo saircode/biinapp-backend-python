@@ -82,7 +82,7 @@ def get_area_study(area_id, user_id):
             "address": prop.address,
             "latitude": prop.latitude,
             "longitude": prop.longitude,
-            "PAM2": prop.rental_value / prop.built_area if prop.built_area else None,
+            "PAM2": prop.rental_value / prop.built_area if prop.built_area and not prop.property_to_buy else None,
             "closing_costs": prop.closing_costs,
             "repair_costs": prop.repair_costs,
             "other_costs": prop.other_costs
@@ -99,8 +99,8 @@ def get_area_study(area_id, user_id):
         "neighborhood": area_study.neighborhood,
         "image": area_study.image,
         "properties": properties_data,
-        "sumTotalPAM2": sum([prop.rental_value / prop.built_area for prop in properties if prop.built_area]),
-        "PPAM2": sum([prop.rental_value / prop.built_area for prop in properties if prop.built_area]) / len(properties_data) if len(properties_data) else None
+        "sumTotalPAM2": sum([prop.rental_value / prop.built_area for prop in properties if prop.built_area and not prop.property_to_buy]),
+        "PPAM2": sum([prop.rental_value / prop.built_area for prop in properties if prop.built_area and not prop.property_to_buy]) / len([prop for prop in properties if prop.built_area and not prop.property_to_buy]) if len([prop for prop in properties if prop.built_area and not prop.property_to_buy]) else None
     }
 
     # Check if any property has property_to_buy set to True
@@ -146,23 +146,36 @@ def get_all_area_study(user_id):
     # 🔄 Formatting response data
     areas_of_study_data = []
     for area in areas_of_study:
-        properties = AreaProperty.query.filter_by(area_id=area.id).all()
+        """Solo se calcula el PAM2 y el PPAM2 sin la propiedad para comprar ya que ese dato se usa para calcular el PEA, PBN, PMN y POI"""
+        properties = AreaProperty.query.filter_by(
+            area_id=area.id).all()
         sum_total_pam2 = sum(
-            [prop.rental_value / prop.built_area for prop in properties if prop.built_area])
-        ppam2 = sum_total_pam2 / len(properties) if properties else None
+            [prop.rental_value / prop.built_area for prop in properties if prop.built_area and not prop.property_to_buy])
+        ppam2 = sum_total_pam2 / len([prop for prop in properties if prop.built_area and not prop.property_to_buy]) if len(
+            [prop for prop in properties if prop.built_area and not prop.property_to_buy]) else None
         # Find the property with property_to_buy set to True
         property_to_buy = next(
             (prop for prop in properties if prop.property_to_buy), None)
 
-        # Calculate PEA
         if property_to_buy:
+            # Calculate PEA
             pea = ppam2 * property_to_buy.built_area
+
+            # Calculate PBN
+            ORP = 0.6
+            pbn = (pea * 100) / ORP
+
+            # calculate PMN
+            pmn = pbn - property_to_buy.closing_costs - \
+                property_to_buy.repair_costs - property_to_buy.other_costs
+
+            # calculate POI
+            poi = pmn - (pmn * 0.15)
         else:
             pea = 0
-
-        # Calculate PBN
-        ORP = 0.6
-        pbn = (pea * 100) / ORP
+            pbn = 0
+            pmn = 0
+            poi = 0
 
         areas_of_study_data.append({
             "id": area.id,
@@ -177,6 +190,8 @@ def get_all_area_study(user_id):
             "PEA": pea,
             "PBN": pbn,
             "totalProperties": len(properties),
+            "PMN": pmn,
+            "POI": poi
         })
 
     return jsonify({
