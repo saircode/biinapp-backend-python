@@ -124,6 +124,14 @@ def get_area_study(area_id, user_id):
         ORP = 0.6
         area_study_data["PBN"] = (area_study_data["PEA"] * 100) / ORP
 
+        # calculate PMN
+        area_study_data["PMN"] = area_study_data["PBN"] - property_to_buy.closing_costs - \
+            property_to_buy.repair_costs - property_to_buy.other_costs
+
+        # calculate POI
+        area_study_data["POI"] = area_study_data["PMN"] - \
+            area_study_data["PMN"] * 0.15
+
     return jsonify({
         "message": "Area of study retrieved successfully",  # ✅ Success response
         "data": area_study_data
