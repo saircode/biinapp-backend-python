@@ -82,7 +82,10 @@ def get_area_study(area_id, user_id):
             "address": prop.address,
             "latitude": prop.latitude,
             "longitude": prop.longitude,
-            "PAM2": prop.rental_value / prop.built_area if prop.built_area else None
+            "PAM2": prop.rental_value / prop.built_area if prop.built_area else None,
+            "closing_costs": prop.closing_costs,
+            "repair_costs": prop.repair_costs,
+            "other_costs": prop.other_costs
         } for prop in properties
     ]
 
@@ -165,7 +168,7 @@ def get_all_area_study(user_id):
             "PPAM2": ppam2,
             "PEA": pea,
             "PBN": pbn,
-            "totalProperties": len(properties)
+            "totalProperties": len(properties),
         })
 
     return jsonify({

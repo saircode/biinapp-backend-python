@@ -15,6 +15,9 @@ def register_property_study(data):
     address = data.get('location', {}).get('address')
     latitude = data.get('location', {}).get('latitude')
     longitude = data.get('location', {}).get('longitude')
+    closing_costs = data.get('closing_costs')
+    repair_costs = data.get('repair_costs')
+    other_costs = data.get('other_costs')
 
     # 🔍 Finding user...
     user = User.query.filter_by(id=user_id).first()
@@ -45,7 +48,10 @@ def register_property_study(data):
         property_to_buy=property_to_buy,
         address=address,
         latitude=latitude,
-        longitude=longitude
+        longitude=longitude,
+        closing_costs=closing_costs,
+        repair_costs=repair_costs,
+        other_costs=other_costs
     )
     db.session.add(new_property)
     db.session.commit()
@@ -79,6 +85,9 @@ def update_property_study(data):
     address = data.get('location', {}).get('address')
     latitude = data.get('location', {}).get('latitude')
     longitude = data.get('location', {}).get('longitude')
+    closing_costs = data.get('closing_costs')
+    repair_costs = data.get('repair_costs')
+    other_costs = data.get('other_costs')
 
     # 🔍 Validate if the area of study exists and belongs to the user
     areastudy = AreaStudy.query.filter_by(id=area_id, user_id=user_id).first()
@@ -107,6 +116,12 @@ def update_property_study(data):
         property_to_update.latitude = latitude
     if longitude:
         property_to_update.longitude = longitude
+    if closing_costs:
+        property_to_update.closing_costs = closing_costs
+    if repair_costs:
+        property_to_update.repair_costs = repair_costs
+    if other_costs:
+        property_to_update.other_costs = other_costs
 
     # 📌 If property_to_buy is set to True, update all other properties in the area
     if property_to_buy is not None:

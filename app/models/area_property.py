@@ -15,6 +15,9 @@ class AreaProperty(db.Model):
     address = db.Column(db.String(250), nullable=True)
     latitude = db.Column(db.String(100), nullable=True)
     longitude = db.Column(db.String(100), nullable=True)
+    closing_costs = db.Column(db.Integer, nullable=True)
+    repair_costs = db.Column(db.Integer, nullable=True)
+    other_costs = db.Column(db.Integer, nullable=True)
 
     # Relación con User
     user = db.relationship('User', back_populates='area_property')
