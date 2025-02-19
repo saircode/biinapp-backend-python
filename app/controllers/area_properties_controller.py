@@ -149,3 +149,25 @@ def update_property_study(data):
         "message": "Property updated successfully",  # 🎉 Success message
         "property": updated_property_data
     }), 200
+
+
+def delete_property_study(data):
+    property_id = data.get('property_id')
+    user_id = data.get('user_id')
+    area_id = data.get('area_id')
+
+    # 🔍 Validate if the area of study exists and belongs to the user
+    areastudy = AreaStudy.query.filter_by(id=area_id, user_id=user_id).first()
+    if not areastudy:
+        return jsonify({"message": "Area of study not found or does not belong to the user"}), 422
+
+    # 🔍 Validate if the property exists and belongs to the area of study
+    property_to_delete = AreaProperty.query.filter_by(
+        id=property_id, area_id=area_id).first()
+    if not property_to_delete:
+        return jsonify({"message": "property not found or does not belong to the area of study"}), 422
+
+    db.session.delete(property_to_delete)
+    db.session.commit()
+
+    return jsonify({"message": "Property deleted successfully"}), 200
