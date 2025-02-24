@@ -16,3 +16,7 @@ class User(db.Model):
     # Define the relationship with AreaProperty (corrected)
     area_property = db.relationship(
         'AreaProperty', back_populates='user', lazy=True)
+
+    # Define the relationship with PortfolioProperty
+    portfolio_property = db.relationship(
+        'PortfolioProperty', back_populates='user', lazy=True)

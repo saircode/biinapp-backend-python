@@ -36,5 +36,6 @@ def create_app():
     from app.models.user import User
     from app.models.area_of_study import AreaStudy
     from app.models.area_property import AreaProperty
+    from app.models.portfolio_property import PortfolioProperty
 
     return app
