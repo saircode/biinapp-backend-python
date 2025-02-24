@@ -66,15 +66,12 @@ def can_update():
         return jsonify({'error': str(e)}), 400
 
 
-@area_study.route('/area-study', methods=['DELETE'])
+@area_study.route('/area-study/<int:area_id>', methods=['DELETE'])
 @jwt_required()  # Esto asegura que el endpoint requiere un token JWT válido
-def can_delete():
+def can_delete(area_id):
     try:
         # Extraer la identidad del usuario desde el token
         user_id = get_jwt_identity()
-
-        # Obtener el ID del área de estudio a eliminar
-        area_id = request.args.get('id')
 
         # Llamar a la función que procesa los datos
         return delete_area_study(area_id, user_id)
