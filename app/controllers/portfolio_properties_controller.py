@@ -11,10 +11,16 @@ def get_portfolio_properties(user_id):
         .order_by(PortfolioProperty.id.desc()).all()
 
     properties_data = [{
-        "id": prop.id,
+        "slug": prop.slug,
         "name": prop.name,
-        "rental_value": prop.rental_value,  # Asegúrate de que este campo existe en el modelo
-        "user_id": prop.user_id
+        # Asegúrate de que este campo existe en el modelo
+        "rental_value": prop.rental_value,
+        "address": prop.address,
+        "latitude": prop.latitude,
+        "longitude": prop.longitude,
+        "status": prop.status,
+        "built_area": prop.built_area
+
     } for prop in properties]
 
     return jsonify({
@@ -44,8 +50,21 @@ def get_portfolio_property(property_id, user_id):
     }), 200
 
 
+def generate_unique_slug(user_id, name):
+    """Generate a unique slug for the portfolio property."""
+    base_slug = generate_slug(name)
+    existing_count = (
+        PortfolioProperty.query
+        .filter(PortfolioProperty.user_id == user_id, PortfolioProperty.slug.like(f"{base_slug}%"))
+        .count()
+    )
+
+    # Si existen registros previos, agregar un consecutivo
+    return f"{base_slug}-{existing_count + 1}" if existing_count else base_slug
+
+
 def store_portfolio_property(data):
-    """Create a new portfolio property."""
+    """Create a new portfolio property with a unique slug per user."""
     user_id = data.get('user_id')
     name = data.get('name')
 
@@ -57,8 +76,8 @@ def store_portfolio_property(data):
     if not user:
         return jsonify({"message": "User not found"}), 404
 
-    # Generate a unique slug
-    slug = generate_slug(name)
+    # Generate a unique slug for this user
+    slug = generate_unique_slug(user_id, name)
 
     new_property = PortfolioProperty(
         user_id=user_id,
@@ -76,19 +95,16 @@ def store_portfolio_property(data):
     db.session.add(new_property)
     db.session.commit()
 
-    property_data = {
-        "id": new_property.id,
-        "name": new_property.name,
-        "slug": new_property.slug,
-        "rental_value": new_property.rental_value,
-        "built_area": new_property.built_area,
-        "address": new_property.address,
-        "latitude": new_property.latitude,
-        "longitude": new_property.longitude,
-        "status": new_property.status
-    }
-
     return jsonify({
         "message": "Portfolio property created successfully",
-        "data": property_data
+        "data": {
+            "name": new_property.name,
+            "slug": new_property.slug,
+            "rental_value": new_property.rental_value,
+            "built_area": new_property.built_area,
+            "address": new_property.address,
+            "latitude": new_property.latitude,
+            "longitude": new_property.longitude,
+            "status": new_property.status
+        }
     }), 201
