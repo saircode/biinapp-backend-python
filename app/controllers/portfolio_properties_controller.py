@@ -29,19 +29,23 @@ def get_portfolio_properties(user_id):
     }), 200
 
 
-def get_portfolio_property(property_id, user_id):
-    """Retrieve a specific portfolio property by ID."""
+def get_portfolio_property(slug, user_id):
+    """Retrieve a specific portfolio property by slug."""
     property = PortfolioProperty.query.filter_by(
-        id=property_id, user_id=user_id).first()
+        slug=slug, user_id=user_id).first()
 
     if not property:
         return jsonify({"message": "Portfolio property not found"}), 404
 
     property_data = {
-        "id": property.id,
+        "slug": property.slug,
         "name": property.name,
-        "value": property.value,
-        "user_id": property.user_id
+        "rental_value": property.rental_value,
+        "address": property.address,
+        "latitude": property.latitude,
+        "longitude": property.longitude,
+        "status": property.status,
+        "built_area": property.built_area
     }
 
     return jsonify({

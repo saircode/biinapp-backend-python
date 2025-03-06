@@ -8,19 +8,17 @@ portfolio_properties = Blueprint(
     'portfolio_properties', __name__, url_prefix='/v1')
 
 
-@portfolio_properties.route('/portfolio', methods=['GET'])
+@portfolio_properties.route('/portfolio/', defaults={'slug_property': None}, methods=['GET'])
+@portfolio_properties.route('/portfolio/<string:slug_property>/', methods=['GET'])
 @jwt_required()
-def get_data():
+def get_data(slug_property):
     try:
         # Extraer la identidad del usuario desde el token
         user_id = get_jwt_identity()
 
-        # Llamar a la función que procesa los datos
-        area_study_id = request.args.get('id')  # Get the "id" query parameter
-
-        if area_study_id:  # If 'id' is provided, fetch specific area study
-            return get_portfolio_property(area_study_id, user_id)
-        else:  # Otherwise, fetch all area studies
+        if slug_property:  # If 'slug_property' is provided, fetch specific portfolio property
+            return get_portfolio_property(slug_property, user_id)
+        else:  # Otherwise, fetch all portfolio properties
             return get_portfolio_properties(user_id)
     except Exception as e:
         # Manejar errores de forma adecuada
