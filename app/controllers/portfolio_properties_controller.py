@@ -112,3 +112,60 @@ def store_portfolio_property(data):
             "status": new_property.status
         }
     }), 201
+
+
+def update_portfolio_property(data):
+    """Update an existing portfolio property by slug."""
+    slug = data.get('slug')
+    user_id = data.get('user_id')
+
+    if not slug or not user_id:
+        return jsonify({"message": "Slug and user ID are required"}), 400
+
+    property = PortfolioProperty.query.filter_by(
+        slug=slug, user_id=user_id).first()
+
+    if not property:
+        return jsonify({"message": "Portfolio property not found"}), 404
+
+    new_name = data.get('name')
+    if new_name and new_name != property.name:
+        property.slug = generate_unique_slug(user_id, new_name)
+        property.name = new_name
+
+    property.rental_value = data.get('rental_value', property.rental_value)
+    property.built_area = data.get('built_area', property.built_area)
+    property.address = data.get('address', property.address)
+    property.latitude = data.get('latitude', property.latitude)
+    property.longitude = data.get('longitude', property.longitude)
+    property.status = data.get('status', property.status)
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Portfolio property updated successfully",
+        "data": {
+            "name": property.name,
+            "slug": property.slug,
+            "rental_value": property.rental_value,
+            "built_area": property.built_area,
+            "address": property.address,
+            "latitude": property.latitude,
+            "longitude": property.longitude,
+            "status": property.status
+        }
+    }), 200
+
+
+def delete_portfolio_property(slug, user_id):
+    """Delete an existing portfolio property by slug."""
+    property = PortfolioProperty.query.filter_by(
+        slug=slug, user_id=user_id).first()
+
+    if not property:
+        return jsonify({"message": "Portfolio property not found"}), 404
+
+    db.session.delete(property)
+    db.session.commit()
+
+    return jsonify({"message": "Portfolio property deleted successfully"}), 200
