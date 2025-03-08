@@ -83,15 +83,20 @@ def store_portfolio_property(data):
     # Generate a unique slug for this user
     slug = generate_unique_slug(user_id, name)
 
+    location = data.get('location', {})
+    address = location.get('address')
+    latitude = location.get('latitude')
+    longitude = location.get('longitude')
+
     new_property = PortfolioProperty(
         user_id=user_id,
         name=name,
         slug=slug,
         rental_value=data.get('rental_value'),
         built_area=data.get('built_area'),
-        address=data.get('address'),
-        latitude=data.get('latitude'),
-        longitude=data.get('longitude'),
+        address=address,
+        latitude=latitude,
+        longitude=longitude,
         status=data.get('status')
     )
 
