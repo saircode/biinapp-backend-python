@@ -8,8 +8,8 @@ portfolio_properties = Blueprint(
     'portfolio_properties', __name__, url_prefix='/v1')
 
 
-@portfolio_properties.route('/portfolio-properties/', defaults={'slug_property': None}, methods=['GET'])
-@portfolio_properties.route('/portfolio-properties/<string:slug_property>/', methods=['GET'])
+@portfolio_properties.route('/portfolio-properties', defaults={'slug_property': None}, methods=['GET'])
+@portfolio_properties.route('/portfolio-properties/<string:slug_property>', methods=['GET'])
 @jwt_required()
 def get_data(slug_property):
     try:
@@ -42,7 +42,7 @@ def can_register():
         return jsonify({'error': str(e)}), 400
 
 
-@portfolio_properties.route('/portfolio-properties/<string:slug_property>/', methods=['PUT'])
+@portfolio_properties.route('/portfolio-properties/<string:slug_property>', methods=['PUT'])
 @jwt_required()
 def update_property(slug_property):
     try:
@@ -63,7 +63,7 @@ def update_property(slug_property):
         return jsonify({'error': str(e)}), 400
 
 
-@portfolio_properties.route('/portfolio-properties/<string:slug_property>/', methods=['DELETE'])
+@portfolio_properties.route('/portfolio-properties/<string:slug_property>', methods=['DELETE'])
 @jwt_required()
 def delete_property(slug_property):
     try:

@@ -140,9 +140,12 @@ def update_portfolio_property(data):
 
     property.rental_value = data.get('rental_value', property.rental_value)
     property.built_area = data.get('built_area', property.built_area)
-    property.address = data.get('address', property.address)
-    property.latitude = data.get('latitude', property.latitude)
-    property.longitude = data.get('longitude', property.longitude)
+
+    location = data.get('location', {})
+    property.address = location.get('address', property.address)
+    property.latitude = location.get('latitude', property.latitude)
+    property.longitude = location.get('longitude', property.longitude)
+
     property.status = data.get('status', property.status)
 
     db.session.commit()
